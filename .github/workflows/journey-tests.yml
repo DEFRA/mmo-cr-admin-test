@@ -1,15 +1,80 @@
 name: Run Journey Tests on GitHub
 
 permissions:
+  id-token: write
   checks: write
   pull-requests: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
+    inputs:
+      env:
+        description: 'Environment to run tests against'
+        required: true
+        default: 'test'
+        type: choice
+        options:
+          - dev
+          - test
+          - perf-test
+          - ext-test
+          - prod
+      browser:
+        description: 'Browser to run UI tests on'
+        required: true
+        default: 'Chrome'
+        type: choice
+        options:
+          - all
+          - Chrome
+          - Edge
+          - Firefox
+          - Safari
   workflow_call:
+    inputs:
+      env:
+        description: 'Environment to run tests against'
+        required: false
+        type: string
+        default: 'test'
+      browser:
+        description: 'Browser to run UI tests on'
+        required: false
+        type: string
+        default: 'Chrome'
+    secrets:
+      ADMIN_EMAIL:
+        required: false
+      ADMIN_PASSWORD:
+        required: false
+      ADMIN_API_TOKEN:
+        required: false
 jobs:
-  build:
-    name: Run Journey Tests
+  ui-tests:
+    name: Run UI Journey Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: DEFRA/cdp-node-journey-test-suite-template/run-journey-tests@main
+      - uses: actions/checkout@v4
+      - uses: ./run-journey-tests
+        with:
+          project: ui
+          env: ${{ inputs.env }}
+          browser: ${{ inputs.browser }}
+          email: ${{ secrets.ADMIN_EMAIL }}
+          password: ${{ secrets.ADMIN_PASSWORD }}
+
+  api-tests:
+    name: Run API Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./run-journey-tests
+        with:
+          project: api
+          env: ${{ inputs.env }}
+          api-token: ${{ secrets.ADMIN_API_TOKEN }}
+          api-base-url: ${{ vars.ADMIN_API_BASE_URL }}
