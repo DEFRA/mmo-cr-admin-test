@@ -4,4 +4,7 @@
  * @author Randhir Patel
  * @since 2026-12-15
  */
-export const adminTestData = {} as const;
+export const signInData = {
+  sampleEmail: 'test@example.com',
+  samplePassword: 'TestPassword123!'
+} as const;

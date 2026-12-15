@@ -21,8 +21,18 @@ export abstract class BasePage {
   // Must be unique to the page so expectOnPage() proves which page is shown
   public abstract readonly pageHeading: () => Locator;
 
+  public readonly cookieBanner = {
+    container: (): Locator => this.page.getByRole('region', { name: 'Cookies on Web Administration Portal' }),
+    heading: (): Locator => this.page.getByRole('heading', { name: 'Cookies on Web Administration Portal' }),
+    acceptButton: (): Locator => this.page.getByRole('button', { name: 'Accept analytics cookies' }),
+    rejectButton: (): Locator => this.page.getByRole('button', { name: 'Reject analytics cookies' }),
+    viewCookiesLink: (): Locator => this.page.getByRole('link', { name: 'View cookies' }),
+    hideMessageButton: (): Locator => this.page.getByRole('button', { name: 'Hide cookie message' })
+  };
+
   public readonly header = {
-    govukHeader: (): Locator => this.page.locator('.govuk-header.app-header'),
+    govukHeader: (): Locator => this.page.locator('.govuk-header.app-header, .govuk-header'),
+    portalTitle: (): Locator => this.page.getByText('Web Administration Portal', { exact: true }),
     homeLink: (): Locator => this.page.getByRole('link', { name: 'Home', exact: true }),
     serviceNavigation: (): Locator => this.page.getByRole('region', { name: 'Service information' }),
     signOutButton: (): Locator =>
@@ -98,11 +108,11 @@ export abstract class BasePage {
   }
 
   async acceptCookies() {
-    const acceptButton = this.page.getByRole('button', { name: 'Accept additional cookies' });
+    const acceptButton = this.cookieBanner.acceptButton();
     try {
       await acceptButton.click({ timeout: 3000 });
     } catch (error) {
-      // The banner is only shown on a first visit, so a timeout means there is nothing to accept
+      // The banner is only shown before a choice is saved, so a timeout means there is nothing to accept
       if (!(error instanceof errors.TimeoutError)) {
         throw error;
       }

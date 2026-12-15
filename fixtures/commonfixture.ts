@@ -1,6 +1,7 @@
 import { devices, expect, type APIRequestContext, type Page, test as base } from '@playwright/test';
 import { allure } from 'allure-playwright';
 import { HomePage } from '../pages/homePage';
+import { SignInPage } from '../pages/signInPage';
 import { HealthApi } from '../services/health.api';
 import { NavigationFlow } from '../tests/ui/helpers/navigationFlow';
 import { withSteps } from '../utils/withSteps';
@@ -30,6 +31,7 @@ type AdminSessionFixtures = {
 type CommonFixtures = AdminSessionFixtures & {
   testAccount: TestAccount | undefined;
   homePage: HomePage;
+  signInPage: SignInPage;
   navigationFlow: NavigationFlow;
   healthApi: HealthApi;
 };
@@ -124,10 +126,11 @@ export const test = base.extend<CommonFixtures>({
       }
     }
   },
-  navigationFlow: async ({ homePage }, use) => {
-    await use(withSteps(new NavigationFlow({ homePage })));
+  navigationFlow: async ({ homePage, signInPage }, use) => {
+    await use(withSteps(new NavigationFlow({ homePage, signInPage })));
   },
   homePage: pageObject(HomePage),
+  signInPage: pageObject(SignInPage),
   healthApi: async ({ request }: { request: APIRequestContext }, use) => {
     await use(new HealthApi(request));
   }
