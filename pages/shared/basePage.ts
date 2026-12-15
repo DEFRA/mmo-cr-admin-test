@@ -22,7 +22,7 @@ export abstract class BasePage {
   public abstract readonly pageHeading: () => Locator;
 
   public readonly cookieBanner = {
-    container: (): Locator => this.page.getByRole('region', { name: 'Cookies on Web Administration Portal' }),
+    container: (): Locator => this.page.locator('.govuk-cookie-banner'),
     heading: (): Locator => this.page.getByRole('heading', { name: 'Cookies on Web Administration Portal' }),
     acceptButton: (): Locator => this.page.getByRole('button', { name: 'Accept analytics cookies' }),
     rejectButton: (): Locator => this.page.getByRole('button', { name: 'Reject analytics cookies' }),
@@ -117,6 +117,14 @@ export abstract class BasePage {
         throw error;
       }
     }
+  }
+
+  async rejectCookies() {
+    await this.cookieBanner.rejectButton().click();
+  }
+
+  async hideCookieMessage() {
+    await this.cookieBanner.hideMessageButton().click();
   }
 
   async clickSaveAndContinue() {

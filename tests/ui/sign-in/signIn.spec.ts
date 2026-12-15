@@ -1,6 +1,6 @@
 /**
- * Sign-in page and cookie consent banner tests for the Web Administration Portal.
- * Verify the cookie banner acceptance flow, sign-in controls, input behaviour, and accessibility.
+ * Sign-in page tests for the Web Administration Portal.
+ * Verify sign-in controls, input behaviour, responsive layout, and accessibility.
  *
  * @author Randhir Patel
  * @since 2026-12-15
@@ -8,46 +8,8 @@
 import { expect, test } from '../../../fixtures/commonfixture';
 import { signInData } from '../../../test-data/testData';
 
-test.describe('Admin sign-in and cookie banner', () => {
+test.describe('Admin sign-in', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
-
-  test(
-    'Displays the cookie banner and hides analytics choices after accepting cookies',
-    { tag: ['@ui', '@smoke', '@signIn'] },
-    async ({ navigationFlow, signInPage }) => {
-      await test.step('Open the Sign in page without accepting cookies', async () => {
-        await navigationFlow.openSignIn({ acceptCookies: false });
-      });
-
-      await test.step('Cookie banner displays heading, accept/reject buttons and view cookies link', async () => {
-        await expect(signInPage.cookieBanner.heading(), 'Cookie banner heading to be visible').toBeVisible();
-        await expect(
-          signInPage.cookieBanner.acceptButton(),
-          'Accept analytics cookies button to be visible'
-        ).toBeVisible();
-        await expect(
-          signInPage.cookieBanner.rejectButton(),
-          'Reject analytics cookies button to be visible'
-        ).toBeVisible();
-        await expect(signInPage.cookieBanner.viewCookiesLink(), 'View cookies link to be visible').toBeVisible();
-      });
-
-      await test.step('Accept analytics cookies', async () => {
-        await signInPage.acceptCookies();
-      });
-
-      await test.step('Cookie choice buttons are hidden after accepting cookies', async () => {
-        await expect(
-          signInPage.cookieBanner.acceptButton(),
-          'Accept analytics cookies button to be hidden'
-        ).toBeHidden();
-        await expect(
-          signInPage.cookieBanner.rejectButton(),
-          'Reject analytics cookies button to be hidden'
-        ).toBeHidden();
-      });
-    }
-  );
 
   test(
     'Displays the Web Administration Portal sign-in controls and meets WCAG 2.2 AA standards',
